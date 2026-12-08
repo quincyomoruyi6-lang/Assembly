@@ -266,3 +266,47 @@ mov rdi, [rax]
 ```
 
 Uses the value inside RAX as a memory address and loads the contents of that address into RDI.
+
+## Register Copying and Reuse in x86-64 Assembly
+
+The `mov` instruction copies a value from a source into a destination.
+
+**Syntax:**
+```asm
+mov destination, source
+```
+
+### 1. Copying Between Registers
+
+```asm
+mov rax, 34
+mov rdi, rax
+```
+
+Result:
+- RAX = 34
+- RDI = 34
+
+RAX keeps its value because we only copied its contents into RDI.
+
+### 2. Overwriting a Register
+
+```asm
+mov rax, 34
+mov rax, 36
+```
+
+Result:
+- RAX = 36
+
+The previous value (34) is replaced by 36 because both instructions use RAX as the destination.
+
+### 3. Important Points
+
+- The destination receives the new value.
+- The source remains unchanged.
+- Copying does not remove the value from the source.
+- Registers can be reused for different purposes.
+- `mov rax, [rax]` reads the value at the memory address stored in RAX and replaces RAX with that value.
+
+**Key takeaway:** Always identify the source and destination when reading an assembly instruction. This helps you track what happens to each register.
