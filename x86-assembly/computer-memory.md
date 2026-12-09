@@ -310,3 +310,74 @@ The previous value (34) is replaced by 36 because both instructions use RAX as t
 - `mov rax, [rax]` reads the value at the memory address stored in RAX and replaces RAX with that value.
 
 **Key takeaway:** Always identify the source and destination when reading an assembly instruction. This helps you track what happens to each register.
+
+## Memory Offsets in x86-64 Assembly
+
+A **memory offset** is the distance, measured in bytes, from a starting memory address to another location.
+
+We use offsets when the data we need is not stored directly at the address held by a pointer.
+
+### 1. Understanding offsets
+
+Suppose RDI contains address `5000`.
+
+| Memory address | Stored value |
+|---|---:|
+| 5000 | 10 |
+| 5001 | 20 |
+| 5002 | 30 |
+| ... | ... |
+| 5008 | 90 |
+
+The value we need is stored at address `5008`, which is 8 bytes ahead of `5000`.
+
+### 2. Accessing data using an offset
+
+```asm
+mov rdi, 5000
+mov rsi, [rdi+8]
+```
+
+What happens?
+
+1. `mov rdi, 5000` puts address 5000 into RDI.
+2. `[rdi+8]` calculates 5000 + 8 = 5008.
+3. The CPU reads the data at address 5008.
+4. The retrieved value is placed in RSI.
+
+Final result:
+
+```text
+RDI = 5000
+RSI = 90
+```
+
+RDI remains unchanged because RSI is the destination.
+
+### 3. Important distinctions
+
+```asm
+mov rsi, [rdi]
+```
+Accesses the memory address stored in RDI.
+
+```asm
+mov rsi, [rdi+1]
+```
+Accesses one byte after the address stored in RDI.
+
+```asm
+mov rsi, [rdi+8]
+```
+Accesses eight bytes after the address stored in RDI.
+
+### Key points
+
+- An offset tells the CPU how far from a starting address to access memory.
+- Memory offsets are measured in bytes.
+- `[register+offset]` accesses memory at the calculated address.
+- Using an offset does not change the original pointer register.
+- The destination register receives the retrieved data.
+- The calculated memory address must be valid and readable.
+
+**Key takeaway:** A pointer tells us where to start, while an offset tells us how far from that starting point to access memory.
